@@ -1,0 +1,9 @@
+/config.ini
+/config.ini.*
+/files/
+__pycache__/
+*.py[cod]
+.filedock-upload-*
+.filedock-config-*
+.DS_Store
+Thumbs.db

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>FileDock — файловое хранилище</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>FileDock<small>Файловое хранилище</small></span>
+    </div>
+    <nav class="file-nav" aria-label="Типы файлов">
+      <button type="button" class="nav-item" data-filter="all" aria-current="true"><i class="icon icon-folder" aria-hidden="true"></i>Все файлы</button>
+      <button type="button" class="nav-item" data-filter="image"><i class="icon icon-image" aria-hidden="true"></i>Изображения</button>
+      <button type="button" class="nav-item" data-filter="document"><i class="icon icon-document" aria-hidden="true"></i>Документы</button>
+      <button type="button" class="nav-item" data-filter="archive"><i class="icon icon-archive" aria-hidden="true"></i>Архивы</button>
+      <button type="button" class="nav-item" data-filter="other"><i class="icon icon-grid" aria-hidden="true"></i>Остальное</button>
+    </nav>
+    <div class="storage">
+      <span class="storage-icon"><i class="icon icon-drive" aria-hidden="true"></i></span>
+      <div><div class="storage-label">Всего в хранилище</div><strong id="storage-size" aria-live="polite">…</strong></div>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="location-bar">
+        <button type="button" class="square-button folder-up" id="folder-up" aria-label="На уровень выше" title="На уровень выше" hidden><i class="icon icon-up" aria-hidden="true"></i></button>
+        <nav class="breadcrumb" id="breadcrumb" aria-label="Путь к папке">
+          <strong aria-current="page">Хранилище</strong>
+        </nav>
+      </div>
+      <span class="server-status" id="server-status" data-state="pending" role="status"><i aria-hidden="true"></i><span>Подключение…</span></span>
+    </header>
+    <main>
+      <div class="page-intro">
+        <h1>Сетевое хранилище файлов</h1>
+        <p>Загружайте, скачивайте и организуйте файлы.</p>
+      </div>
+
+      <section class="upload-zone" id="drop-zone" aria-labelledby="upload-title">
+        <div class="upload-content">
+          <span class="upload-mark"><i class="icon icon-upload" aria-hidden="true"></i></span>
+          <h2 id="upload-title">Загрузите файлы</h2>
+          <p id="upload-hint">Перетащите их сюда или выберите на компьютере.</p>
+          <button type="button" class="primary-button" id="choose-files">Выбрать файлы</button>
+          <input type="file" id="file-input" multiple hidden>
+        </div>
+        <div class="upload-art" aria-hidden="true">
+          <span class="art-orbit"></span>
+          <span class="art-spark spark-one"></span><span class="art-spark spark-two"></span><span class="art-spark spark-three"></span>
+          <span class="art-file art-back"></span>
+          <span class="art-file art-middle"></span>
+          <span class="art-file art-front"><i></i><b></b><b></b><b></b></span>
+        </div>
+      </section>
+
+      <section class="transfer-panel" id="transfer-panel" hidden aria-labelledby="transfer-title">
+        <div class="transfer-heading">
+          <h2 id="transfer-title">Загрузка файлов</h2>
+          <button type="button" class="subtle-button" id="clear-transfers" hidden>Скрыть</button>
+        </div>
+        <ul id="transfer-list"></ul>
+      </section>
+      <p class="sr-only" id="announcement" role="status"></p>
+
+      <section class="library" aria-labelledby="library-title">
+        <div class="library-heading">
+          <div class="library-label">
+            <h2 id="library-title" tabindex="-1">Все файлы</h2>
+            <span class="file-count" id="file-count" hidden></span>
+            <button type="button" class="new-folder" id="new-folder"><i class="icon icon-plus" aria-hidden="true"></i>Новая папка</button>
+          </div>
+          <div class="library-tools">
+            <label class="search">
+              <i class="icon icon-search" aria-hidden="true"></i>
+              <input type="search" id="search" aria-label="Поиск по всему хранилищу" placeholder="По всему хранилищу" maxlength="260">
+            </label>
+            <label class="sort">
+              <span class="sr-only">Сортировка файлов</span>
+              <select id="sort">
+                <option value="newest">Сначала новые</option>
+                <option value="oldest">Сначала старые</option>
+                <option value="name">По имени</option>
+                <option value="size">По размеру</option>
+              </select>
+            </label>
+            <button type="button" class="refresh-button" id="refresh" aria-label="Обновить список">
+              <i class="icon icon-refresh" aria-hidden="true"></i><span>Обновить</span>
+            </button>
+          </div>
+        </div>
+        <div class="bulk-tools" id="bulk-tools" hidden>
+          <strong id="bulk-count" aria-live="polite"></strong>
+          <div>
+            <button type="button" class="subtle-button" id="bulk-zip">Скачать ZIP</button>
+            <button type="button" class="subtle-button" id="bulk-move">Переместить</button>
+            <button type="button" class="subtle-button danger-text" id="bulk-delete">Удалить</button>
+            <button type="button" class="subtle-button" id="bulk-clear">Снять выбор</button>
+          </div>
+        </div>
+        <p class="file-notice" id="file-notice" role="status" hidden></p>
+        <p class="refresh-notice" id="refresh-notice" role="status" hidden></p>
+        <p class="file-notice" id="search-limit" hidden>Показаны первые 1500 совпадений. Уточните запрос для остальных файлов.</p>
+        <div class="file-panel">
+          <table>
+            <thead>
+              <tr><th scope="col" class="select-cell"><input type="checkbox" id="select-all" aria-label="Выбрать все видимые файлы и папки"></th><th scope="col">Имя</th><th scope="col" class="size-cell">Размер</th><th scope="col" class="date-cell">Изменён</th><th scope="col"><span class="sr-only">Действия</span></th></tr>
+            </thead>
+            <tbody id="file-list"></tbody>
+          </table>
+          <div class="empty-state" id="empty-state">
+            <span class="empty-icon"><i class="icon icon-folder" aria-hidden="true"></i></span>
+            <strong id="empty-title">Загружаем список…</strong>
+            <p id="empty-copy"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog class="operation-dialog" id="operation-dialog" aria-labelledby="operation-title">
+    <form id="operation-form">
+      <h2 id="operation-title"></h2>
+      <p class="operation-copy" id="operation-copy" hidden></p>
+      <div class="operation-choices" id="operation-choices" hidden>
+        <button type="button" data-operation="rename">Переименовать</button>
+        <button type="button" data-operation="move">Переместить</button>
+        <button type="button" data-operation="zip" hidden>Скачать ZIP</button>
+        <button type="button" data-operation="delete" class="danger-text">Удалить</button>
+      </div>
+      <label class="operation-name" id="operation-name-field" hidden>
+        <span id="operation-name-label">Имя</span>
+        <input type="text" id="operation-name" autocomplete="off" spellcheck="false" dir="auto">
+      </label>
+      <label class="operation-name" id="delete-password-field" hidden>
+        <span>Пароль удаления</span>
+        <input type="password" id="delete-password" name="delete-password" autocomplete="off" maxlength="256">
+      </label>
+      <fieldset class="move-picker" id="move-picker" hidden>
+        <nav class="breadcrumb" id="move-breadcrumb" aria-label="Путь к папке назначения"></nav>
+        <div class="move-folders" id="move-folders"></div>
+        <p class="move-status" id="move-status" aria-live="polite"></p>
+      </fieldset>
+      <p class="operation-error" id="operation-error" role="alert" hidden></p>
+      <div class="operation-footer">
+        <button type="button" class="operation-cancel" id="operation-cancel">Отмена</button>
+        <button type="submit" class="primary-button" id="operation-confirm" hidden></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="preview-dialog" id="preview-dialog" aria-labelledby="preview-title">
+    <header>
+      <h2 id="preview-title"></h2>
+      <a class="subtle-button" id="preview-download">Скачать</a>
+      <form method="dialog"><button type="submit" class="subtle-button">Закрыть</button></form>
+    </header>
+    <div class="preview-content" id="preview-content"></div>
+  </dialog>
+</body>
+</html>

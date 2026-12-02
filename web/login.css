@@ -1,0 +1,67 @@
+.login-page {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  grid-template-rows: minmax(min-content, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 12%, #233452 0, var(--bg) 60%);
+}
+
+.login-page .login-card {
+  width: min(100%, 430px);
+  padding: clamp(22px, 5vw, 34px);
+  background: var(--panel);
+  border: 1px solid #2d3950;
+  border-radius: 18px;
+  box-shadow: 0 18px 54px #080d17aa;
+}
+
+.login-card .brand { padding: 0; }
+.login-card h1 { margin: 27px 0 9px; font-size: 1.55rem; line-height: 1.2; letter-spacing: -.035em; }
+.login-hint { margin: 0 0 23px; color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.login-hint code { color: #bfcef0; }
+.login-label { display: block; margin-bottom: 7px; font-size: .875rem; font-weight: 600; }
+.login-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  color: var(--text);
+  background: #101621;
+  border: 1px solid #34415a;
+  border-radius: 8px;
+}
+.login-input:focus { border-color: #81aaff; }
+.login-input[aria-invalid="true"] { border-color: #e37683; }
+#username { margin-bottom: 16px; }
+.login-password { display: flex; gap: 8px; }
+.login-password .login-input { flex: 1; min-width: 0; }
+.login-password .login-input::-ms-reveal { display: none; }
+.login-password .login-input::-ms-clear { display: none; }
+.login-toggle {
+  flex: 0 0 94px;
+  padding: 0 10px;
+  color: #b7cfff;
+  background: #202d44;
+  border: 1px solid #3b4d6b;
+  border-radius: 8px;
+  font-size: .875rem;
+}
+.login-toggle:hover { background: #2b3d5c; }
+.login-error {
+  margin: 14px 0 0;
+  padding: 9px 11px;
+  color: #ffc1c8;
+  background: #361e2b;
+  border: 1px solid #5e394b;
+  border-radius: 8px;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+.login-submit { width: 100%; min-height: 44px; justify-content: center; margin-top: 19px; }
+.login-submit:disabled { opacity: .7; cursor: wait; }
+
+@media (max-width: 420px) {
+  .login-page { padding: 16px; }
+}

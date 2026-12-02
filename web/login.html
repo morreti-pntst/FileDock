@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Вход в FileDock</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/login.css">
+  <script src="/login.js" defer></script>
+</head>
+<body class="login-page">
+  <main class="login-card" aria-labelledby="login-title">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>FileDock<small>Файловое хранилище</small></span>
+    </div>
+    <h1 id="login-title">Вход в хранилище</h1>
+    <p class="login-hint">Логин и пароль заданы в файле <code>config.ini</code> на компьютере с FileDock.</p>
+    <form id="login-form" action="/api/login" method="post">
+      <label class="login-label" for="username">Логин</label>
+      <input class="login-input" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label class="login-label" for="password">Пароль</label>
+      <div class="login-password">
+        <input class="login-input" id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+        <button class="login-toggle" id="toggle-password" type="button" aria-controls="password" aria-label="Показать пароль" hidden>Показать</button>
+      </div>
+      <p class="login-error" id="login-error" role="alert" hidden></p>
+      <button class="primary-button login-submit" id="login-submit" type="submit">Войти</button>
+    </form>
+  </main>
+</body>
+</html>
